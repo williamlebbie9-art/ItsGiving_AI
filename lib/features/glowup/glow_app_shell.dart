@@ -11,6 +11,7 @@ import 'ai_companion.dart';
 import 'ai_face_scan_screen.dart';
 import 'auth_screen.dart';
 import 'feature_cards_screen.dart';
+import 'legal_support_screen.dart';
 import 'glow_models.dart';
 import 'glow_up_plan_screen.dart';
 import 'image_generation_screen.dart';
@@ -296,6 +297,52 @@ class _HomeContent extends ConsumerWidget {
           _NoPlanCard(aestheticTheme: aestheticTheme),
         const SizedBox(height: 18),
         _DailyGlowTipCard(aestheticTheme: aestheticTheme),
+        const SizedBox(height: 18),
+        Card(
+          color: Colors.white.withValues(alpha: 0.8),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Help & legal',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const PrivacyPolicyScreen(),
+                          ),
+                        ),
+                        icon: const Icon(Icons.privacy_tip_outlined),
+                        label: const Text('Privacy Policy'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const SupportScreen(),
+                          ),
+                        ),
+                        icon: const Icon(Icons.support_agent_rounded),
+                        label: const Text('Support'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }

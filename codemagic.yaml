@@ -23,10 +23,17 @@ workflows:
       - name: Build iOS archive
         script: |
           flutter build ipa --release \
+            --build-number="$(date -u +%Y%m%d%H%M%S).${BUILD_NUMBER}" \
             --dart-define=AI_PROVIDER="${AI_PROVIDER:-firebase}" \
             --dart-define=FIREBASE_FUNCTIONS_URL="${FIREBASE_FUNCTIONS_URL:-https://us-central1-decide-ai-89445.cloudfunctions.net/generateDecision}" \
             --dart-define=FIREBASE_IMAGE_FUNCTIONS_URL="${FIREBASE_IMAGE_FUNCTIONS_URL:-https://us-central1-decide-ai-89445.cloudfunctions.net/generateGlowUpImage}" \
             --dart-define=FIREBASE_PREMIUM_SYNC_URL="${FIREBASE_PREMIUM_SYNC_URL:-https://us-central1-decide-ai-89445.cloudfunctions.net/syncPremiumStatus}"
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_ID
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        submit_to_testflight: true
     artifacts:
       - build/ios/ipa/*.ipa
       - build/ios/iphoneos/*.app
