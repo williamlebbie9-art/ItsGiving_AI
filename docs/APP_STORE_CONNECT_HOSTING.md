@@ -26,9 +26,9 @@ TestFlight. In Codemagic, add these secret environment variables to the
 - `APP_STORE_CONNECT_ISSUER_ID`: API key issuer ID
 
 Create an App Store Connect API key with the **App Manager** role and keep its
-private key in Codemagic, not in the repository. The workflow combines the UTC
-year and day of year with Codemagic's build number for Apple's numeric
-`CFBundleVersion` (for example, `2026.353.1`). It checks the generated IPA's
-embedded version before publishing, so a stale/default version fails the build
-instead of reaching App Store Connect. Uploading to TestFlight does not submit
-a release for App Store review.
+private key in Codemagic, not in the repository. The project default build
+number is `7`, above the previously uploaded build `6`. The release workflow
+uses `7 + BUILD_NUMBER` as Apple's numeric `CFBundleVersion` and checks the
+generated IPA's embedded version before publishing, so a stale/default version
+fails the build instead of reaching App Store Connect. Uploading to TestFlight
+does not submit a release for App Store review.

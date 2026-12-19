@@ -27,10 +27,7 @@ workflows:
             echo "Codemagic BUILD_NUMBER must be set to a non-negative integer."
             exit 1
           fi
-          build_year="$(date -u +%Y)"
-          build_day="$(date -u +%j)"
-          build_day="$((10#$build_day))"
-          apple_build_number="${build_year}.${build_day}.${BUILD_NUMBER}"
+          apple_build_number="$((BUILD_NUMBER + 7))"
           echo "Building IPA with CFBundleVersion=${apple_build_number}"
           flutter build ipa --release \
             --build-number="$apple_build_number" \
