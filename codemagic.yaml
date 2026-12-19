@@ -22,12 +22,32 @@ workflows:
           flutter analyze
       - name: Build iOS archive
         script: |
+          set -euo pipefail
+          if [[ ! "${BUILD_NUMBER:-}" =~ ^[0-9]+$ ]]; then
+            echo "Codemagic BUILD_NUMBER must be set to a non-negative integer."
+            exit 1
+          fi
+          build_year="$(date -u +%Y)"
+          build_day="$(date -u +%j)"
+          build_day="$((10#$build_day))"
+          apple_build_number="${build_year}.${build_day}.${BUILD_NUMBER}"
+          echo "Building IPA with CFBundleVersion=${apple_build_number}"
           flutter build ipa --release \
-            --build-number="$(date -u +%Y%m%d%H%M%S).${BUILD_NUMBER}" \
+            --build-number="$apple_build_number" \
             --dart-define=AI_PROVIDER="${AI_PROVIDER:-firebase}" \
             --dart-define=FIREBASE_FUNCTIONS_URL="${FIREBASE_FUNCTIONS_URL:-https://us-central1-decide-ai-89445.cloudfunctions.net/generateDecision}" \
             --dart-define=FIREBASE_IMAGE_FUNCTIONS_URL="${FIREBASE_IMAGE_FUNCTIONS_URL:-https://us-central1-decide-ai-89445.cloudfunctions.net/generateGlowUpImage}" \
             --dart-define=FIREBASE_PREMIUM_SYNC_URL="${FIREBASE_PREMIUM_SYNC_URL:-https://us-central1-decide-ai-89445.cloudfunctions.net/syncPremiumStatus}"
+          ipa_path="$(find build/ios/ipa -maxdepth 1 -name '*.ipa' -print -quit)"
+          if [[ -z "$ipa_path" ]]; then
+            echo "Flutter did not produce an IPA to publish."
+            exit 1
+          fi
+          packaged_build_number="$(unzip -p "$ipa_path" 'Payload/*.app/Info.plist' | plutil -extract CFBundleVersion raw -o - -)"
+          if [[ "$packaged_build_number" != "$apple_build_number" ]]; then
+            echo "IPA CFBundleVersion is ${packaged_build_number}, expected ${apple_build_number}."
+            exit 1
+          fi
     publishing:
       app_store_connect:
         api_key: $APP_STORE_CONNECT_PRIVATE_KEY
